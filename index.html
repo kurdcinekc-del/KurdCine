@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>KurdCine | سینەمای کوردی</title>
+    
+    <!-- Tailwind, Font Awesome, GSAP, HLS.js -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;400;700;900&display=swap');
+        
+        :root {
+            --primary: #22d3ee;
+            --primary-dark: #06b6d4;
+            --primary-glow: 0 0 30px rgba(6, 182, 212, 0.5);
+        }
+
+        .theme-purple { --primary: #a855f7; --primary-dark: #9333ea; --primary-glow: 0 0 30px rgba(147, 51, 234, 0.5); }
+        .theme-yellow { --primary: #eab308; --primary-dark: #ca8a04; --primary-glow: 0 0 30px rgba(202, 138, 4, 0.5); }
+        .theme-blue { --primary: #3b82f6; --primary-dark: #2563eb; --primary-glow: 0 0 30px rgba(37, 99, 235, 0.5); }
+        .theme-red { --primary: #ef4444; --primary-dark: #dc2626; --primary-glow: 0 0 30px rgba(220, 38, 38, 0.5); }
+        .theme-green { --primary: #22c55e; --primary-dark: #16a34a; --primary-glow: 0 0 30px rgba(22, 163, 74, 0.5); }
+
+        .text-primary { color: var(--primary); }
+        .bg-primary { background-color: var(--primary-dark); }
+        .border-primary { border-color: var(--primary-dark); }
+        .hover\:text-primary:hover { color: var(--primary); }
+        .hover\:bg-primary:hover { background-color: var(--primary-dark); }
+        .glow-primary { box-shadow: var(--primary-glow); }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #050505;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-dark); border-radius: 10px; }
+
+        /* ===== SIDEBAR ===== */
+        #sidebar {
+            position: fixed;
+            right: -200px;
+            top: 0;
+            height: 100vh;
+            width: 200px;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 15px;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+        #sidebar.open { right: 0; }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        .sidebar-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--primary);
+        }
+        .sidebar-item i { font-size: 1.3rem; width: 25px; }
+        .sidebar-item.active { background: var(--primary-dark); color: black; }
+
+        #sidebar .logo { margin-bottom: 30px; margin-right: 10px; }
+
+        /* ===== MENU BUTTON ===== */
+        #menu-btn {
+            width: 45px; height: 45px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+            color: var(--primary); font-size: 1.4rem;
+            backdrop-filter: blur(10px);
+        }
+        #menu-btn:hover {
+            background: var(--primary-dark); color: black;
+            border-color: var(--primary-dark); transform: scale(1.05);
+            box-shadow: var(--primary-glow);
+        }
+
+        /* ===== THEME PICKER ===== */
+        #theme-picker {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(15px);
+            z-index: 200; display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.4s;
+        }
+        .picker-card {
+            background: rgba(20, 20, 30, 0.7); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 48px;
+            padding: 40px 30px; max-width: 550px; width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .theme-option {
+            width: 70px; height: 70px; border-radius: 50%;
+            transition: all 0.3s; border: 4px solid transparent;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .theme-option:hover { transform: scale(1.2) rotate(5deg); border-color: white; }
+        .theme-option.selected { border-color: white; transform: scale(1.1); box-shadow: 0 0 30px currentColor; }
+
+        /* ===== SEARCH STYLES ===== */
+        #search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        #search-icon-btn {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--primary);
+            font-size: 1.2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        #search-icon-btn:hover {
+            background: var(--primary-dark);
+            color: black;
+            border-color: var(--primary-dark);
+            transform: scale(1.05);
+            box-shadow: var(--primary-glow);
+        }
+
+        #search-box {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 300px;
+            background: rgba(20, 20, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 2rem;
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        #search-box.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            #search-box {
+                position: fixed;
+                top: 80px;
+                left: 10px;
+                right: 10px;
+                width: auto;
+                max-width: none;
+            }
+        }
+
+        #search-input {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 2rem;
+            padding: 0.8rem 1.2rem;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        #search-input:focus {
+            border-color: var(--primary);
+        }
+
+        #search-results-dropdown {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 0.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 0.5rem;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .search-result-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .search-result-item img {
+            width: 45px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+
+        .search-result-info h4 {
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .search-result-info p {
+            font-size: 0.75rem;
+            color: #aaa;
+        }
+
+        /* Hero Slider */
+        #hero-slider {
+            min-height: 65vh;
+            border-radius: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            background: #0a0a0a;
+        }
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 2rem;
+        }
+        .hero-slide.active { opacity: 1; }
+        .hero-slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to left, rgba(0,0,0,0.8), rgba(0,0,0,0.2));
+        }
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+            text-align: right;
+        }
+        @media (max-width: 768px) {
+            .hero-slide { justify-content: center; text-align: center; }
+            .hero-content { text-align: center; }
+        }
+
+        /* Badge */
+        .role-badge {
+            background: var(--primary-dark);
+            color: black;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+
+        /* Top 250 badge */
+        .top250-badge {
+            background: gold;
+            color: black;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 0.25rem;
+        }
+
+        /* ===== ACCORDION FILTERS ===== */
+        .filter-section {
+            background: rgba(255,255,255,0.02); border-radius: 2rem;
+            padding: 0.5rem 1.5rem 1.5rem 1.5rem; margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .filter-accordion { margin-bottom: 1rem; }
+        .filter-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 0; cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-weight: bold; color: var(--primary);
+        }
+        .filter-header i { transition: transform 0.3s; }
+        .filter-header.open i { transform: rotate(180deg); }
+        .filter-content {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.3s ease-out; padding: 0 0.5rem;
+        }
+        .filter-content.open { max-height: 300px; overflow-y: auto; padding: 1rem 0.5rem; }
+        .filter-chip {
+            display: inline-block; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 1.2rem;
+            border-radius: 2rem; font-size: 0.9rem; cursor: pointer;
+            transition: 0.2s; margin: 0.25rem;
+        }
+        .filter-chip:hover, .filter-chip.active { background: var(--primary-dark); color: black; border-color: var(--primary-dark); }
+
+        /* Pagination */
+        .pagination-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            padding: 0.6rem 1.2rem; border-radius: 2rem; font-weight: bold;
+            cursor: pointer; transition: 0.2s;
+        }
+        .pagination-btn:hover, .pagination-btn.active { background: var(--primary-dark); color: black; border-color: var(--primary-dark); }
+        .pagination-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+        /* Ad Banner */
+        .ad-banner {
+            background: linear-gradient(45deg, #1e1e2f, #2d2d44);
+            border-radius: 2rem; padding: 2rem; margin: 2rem 0;
+            border: 1px solid rgba(255,215,0,0.3); position: relative; overflow: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+        .ad-banner::before {
+            content: "ڕیکلام"; position: absolute; top: 5px; right: 20px;
+            background: gold; color: black; padding: 0.2rem 1rem;
+            border-radius: 1rem; font-size: 0.8rem; font-weight: bold;
+        }
+
+        /* Movie Detail Page */
+        .detail-page { background: rgba(0,0,0,0.8); border-radius: 2rem; padding: 2rem; margin: 2rem 0; }
+        .detail-grid { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; }
+        @media (max-width: 768px) { .detail-grid { grid-template-columns: 1fr; } }
+        .detail-poster { border-radius: 2rem; overflow: hidden; border: 2px solid var(--primary); }
+        .detail-poster img { width: 100%; height: auto; }
+        .detail-info h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .detail-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; color: var(--primary); }
+        .detail-meta span { background: rgba(255,255,255,0.1); padding: 0.3rem 1rem; border-radius: 2rem; font-size: 0.9rem; }
+        .detail-description { color: #ccc; line-height: 1.8; margin-bottom: 2rem; }
+        .info-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem; background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 1.5rem;
+        }
+        .info-item { display: flex; flex-direction: column; }
+        .info-label { font-size: 0.9rem; color: #aaa; }
+        .info-value { font-weight: bold; color: white; }
+        .actor-list { display: flex; gap: 1rem; flex-wrap: wrap; margin: 2rem 0; }
+        .actor-item { text-align: center; width: 80px; }
+        .actor-item img { width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; }
+        .detail-buttons { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+        .detail-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.8rem 2rem; border-radius: 2rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .detail-btn:hover { background: var(--primary-dark); color: black; }
+
+        /* Series Detail Page */
+        .season-accordion {
+            background: rgba(255,255,255,0.03); border-radius: 1.5rem; margin-bottom: 1rem;
+            border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+        }
+        .season-header {
+            padding: 1rem 1.5rem; background: rgba(255,255,255,0.05); cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: bold; color: var(--primary); transition: 0.2s;
+        }
+        .season-header:hover { background: rgba(255,255,255,0.1); }
+        .season-header i { transition: transform 0.3s; }
+        .season-header.open i { transform: rotate(180deg); }
+        .episode-list {
+            max-height: 0; overflow: hidden; transition: max-height 0.4s ease;
+            background: rgba(0,0,0,0.3);
+        }
+        .episode-list.open { max-height: 500px; overflow-y: auto; }
+        .episode-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.8rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer; transition: 0.2s;
+        }
+        .episode-item:hover { background: rgba(255,255,255,0.1); color: var(--primary); }
+        .episode-item:last-child { border-bottom: none; }
+
+        /* Video Player Wrapper - ئێستا بۆ پێڕستی سێرڤەرەکان بەکار دێت */
+        .video-player-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: black;
+            border-radius: 2rem;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .video-player-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .server-selector {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        .server-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .server-btn:hover, .server-btn.active {
+            background: var(--primary-dark);
+            color: black;
+        }
+
+        /* Comments & Rating */
+        .rating-summary {
+            display: flex; align-items: center; gap: 2rem; margin: 2rem 0;
+            background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .average-rating { text-align: center; }
+        .average-rating .number { font-size: 3rem; font-weight: 800; color: var(--primary); }
+        .average-rating .stars { color: gold; font-size: 1.2rem; }
+        .total-ratings { color: #aaa; font-size: 0.9rem; }
+        .rating-input { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .rating-input select, .rating-input input { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 0.5rem; border-radius: 1rem; }
+        .rating-input button { background: var(--primary-dark); color: black; padding: 0.5rem 1.5rem; border-radius: 2rem; font-weight: bold; cursor: pointer; border: none; }
+        .comment-card {
+            background: rgba(255,255,255,0.03); border-radius: 1rem; padding: 1rem;
+            margin-bottom: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;
+        }
+        .comment-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; cursor: pointer; }
+
+        /* Auth Modal */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            z-index: 300; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .modal.open { opacity: 1; pointer-events: all; }
+        .modal-card {
+            background: #1a1a2e; border-radius: 2rem; padding: 2rem; width: 90%; max-width: 400px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .auth-tab { display: flex; gap: 1rem; margin-bottom: 2rem; }
+        .auth-tab button {
+            flex: 1; padding: 0.8rem; border-radius: 2rem; background: rgba(255,255,255,0.1);
+            font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .auth-tab button.active { background: var(--primary-dark); color: black; }
+        .auth-form input {
+            width: 100%; padding: 0.8rem 1rem; margin-bottom: 1rem;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 2rem; color: white;
+        }
+        .auth-form button {
+            width: 100%; padding: 0.8rem; background: var(--primary-dark); color: black;
+            border-radius: 2rem; font-weight: bold; cursor: pointer;
+        }
+
+        /* Profile Page */
+        .profile-header {
+            display: flex; gap: 2rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap;
+        }
+        .profile-avatar {
+            width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--primary);
+            object-fit: cover; cursor: pointer; position: relative;
+        }
+        .profile-avatar video, .profile-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .profile-avatar .edit-overlay {
+            position: absolute; bottom: 0; right: 0; background: var(--primary-dark);
+            border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+            color: black; font-size: 0.9rem;
+        }
+        .profile-bio { background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 1.5rem; }
+        .profile-bio textarea { width: 100%; background: transparent; border: none; color: white; resize: none; }
+        .profile-stats { display: flex; gap: 2rem; margin: 2rem 0; }
+        .profile-stat { text-align: center; }
+        .profile-stat .value { font-size: 2rem; font-weight: bold; color: var(--primary); }
+
+        /* Staff Page Tabs */
+        .staff-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .staff-tab {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .staff-tab:hover, .staff-tab.active {
+            background: var(--primary-dark);
+            color: black;
+            border-color: var(--primary-dark);
+        }
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        .staff-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .staff-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        .staff-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            border: 3px solid var(--primary);
+            object-fit: cover;
+        }
+        .staff-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .staff-role {
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* ستایل بۆ ڕیزبەندی ستاف */
+        .staff-ranking {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+        }
+        .ranking-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 2rem;
+            padding: 2rem;
+            text-align: center;
+            width: 250px;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .ranking-card.first {
+            border: 2px solid gold;
+            box-shadow: 0 0 30px rgba(255,215,0,0.3);
+        }
+        .ranking-card.second {
+            border: 2px solid silver;
+            box-shadow: 0 0 30px rgba(192,192,192,0.3);
+        }
+        .ranking-card.third {
+            border: 2px solid #cd7f32;
+            box-shadow: 0 0 30px rgba(205,127,50,0.3);
+        }
+        .ranking-medal {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-dark);
+            color: black;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .ranking-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 1.5rem auto 1rem;
+            border: 4px solid var(--primary);
+            object-fit: cover;
+        }
+        .ranking-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .ranking-role {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        .ranking-stats {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 1rem 0;
+            color: #aaa;
+        }
+        .ranking-stats div {
+            text-align: center;
+        }
+        .ranking-stats .number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* پێشنیاری ئێمە */
+        .recommendation-filters {
+            background: rgba(255,255,255,0.02);
+            border-radius: 2rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        .filter-group select {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 2rem;
+            padding: 0.8rem 1rem;
+            color: white;
+            outline: none;
+        }
+        .filter-group select option {
+            background: #1a1a2e;
+        }
+        #get-recommendation-btn {
+            background: var(--primary-dark);
+            color: black;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+        #get-recommendation-btn:hover {
+            transform: scale(1.02);
+            box-shadow: var(--primary-glow);
+        }
+        .recommendation-result {
+            margin-top: 2rem;
+            display: none;
+        }
+        .recommendation-result.show {
+            display: block;
+        }
+
+        /* ڕیزبەندی پلەکانی فیلم و زنجیرە */
+        .ranking-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .ranking-tab {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .ranking-tab:hover, .ranking-tab.active {
+            background: var(--primary-dark);
+            color: black;
+            border-color: var(--primary-dark);
+        }
+        .ranking-section {
+            display: none;
+        }
+        .ranking-section.active {
+            display: block;
+        }
+        .ranking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 2rem;
+            padding: 1rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .ranking-item.first {
+            background: linear-gradient(45deg, rgba(255,215,0,0.2), rgba(255,215,0,0.05));
+            border-color: gold;
+        }
+        .ranking-item.second {
+            background: linear-gradient(45deg, rgba(192,192,192,0.2), rgba(192,192,192,0.05));
+            border-color: silver;
+        }
+        .ranking-item.third {
+            background: linear-gradient(45deg, rgba(205,127,50,0.2), rgba(205,127,50,0.05));
+            border-color: #cd7f32;
+        }
+        .ranking-position {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-dark);
+            color: black;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .ranking-item.first .ranking-position {
+            background: gold;
+            color: black;
+        }
+        .ranking-item.second .ranking-position {
+            background: silver;
+            color: black;
+        }
+        .ranking-item.third .ranking-position {
+            background: #cd7f32;
+            color: black;
+        }
+        .ranking-info {
+            flex: 1;
+        }
+        .ranking-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .ranking-meta {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        .ranking-rating {
+            color: var(--primary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <!-- ===== THEME PICKER ===== -->
+    <div id="theme-picker" style="opacity:1; pointer-events:all;">
+        <div class="picker-card text-center">
+            <h2 class="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-l from-white to-gray-400 bg-clip-text text-transparent">ڕەنگ هەڵبژێرە</h2>
+            <p class="text-gray-400 mb-10">ئەو ڕەنگەی دڵت دەوێت بۆ ڕووکاری وێبسایت دیاری بکە</p>
+            <div class="flex flex-wrap gap-6 justify-center items-center">
+                <div class="theme-option bg-purple-600" data-theme="purple" title="مۆر"></div>
+                <div class="theme-option bg-yellow-500" data-theme="yellow" title="زەرد"></div>
+                <div class="theme-option bg-blue-600" data-theme="blue" title="شین"></div>
+                <div class="theme-option bg-red-600" data-theme="red" title="سور"></div>
+                <div class="theme-option bg-green-600" data-theme="green" title="سەوز"></div>
+                <div class="theme-option bg-cyan-500" data-theme="cyan" title="شینی ڕووناک"></div>
+            </div>
+            <p class="text-gray-500 text-sm mt-10">دوای هەڵبژاردن، ڕەنگەکان دەگۆڕدرێن و ئەم پەنجەرە نامێنێت.</p>
+        </div>
+    </div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside id="sidebar">
+        <div class="logo w-14 h-14 bg-primary rounded-2xl flex items-center justify-center glow-primary mb-8 mr-2">
+            <i class="fa-solid fa-clapperboard text-black text-2xl"></i>
+        </div>
+        <div class="sidebar-item" id="home-btn"><i class="fa-solid fa-house"></i><span>سەرەکی</span></div>
+        <div class="sidebar-item" id="movies-btn"><i class="fa-solid fa-film"></i><span>فیلم</span></div>
+        <div class="sidebar-item" id="series-btn"><i class="fa-solid fa-tv"></i><span>زنجیرە</span></div>
+        <div class="sidebar-item" id="series-movies-btn"><i class="fa-solid fa-layer-group"></i><span>زنجیرەفیلم</span></div>
+        <div class="sidebar-item" id="animation-btn"><i class="fa-solid fa-dragon"></i><span>ئەنیمەیشن</span></div>
+        <div class="sidebar-item" id="ranking-btn"><i class="fa-solid fa-trophy"></i><span>ڕیزبەندی</span></div>
+        <div class="sidebar-item" id="staff-btn"><i class="fa-solid fa-users"></i><span>ستاف</span></div>
+        <div class="sidebar-item" id="recommendation-btn"><i class="fa-solid fa-lightbulb"></i><span>پێشنیاری ئێمە</span></div>
+        <div class="sidebar-item" id="mylist-btn"><i class="fa-solid fa-list"></i><span>لیستەکەم</span></div>
+        <div class="sidebar-item" id="profile-btn"><i class="fa-solid fa-user"></i><span>پڕۆفایل</span></div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="min-h-screen">
+        
+        <!-- ===== HEADER ===== -->
+        <header class="flex justify-between items-center px-6 md:px-12 py-8 relative">
+            <div id="search-container">
+                <div id="search-icon-btn">
+                    <i class="fa-solid fa-search"></i>
+                </div>
+                <div id="search-box">
+                    <input type="text" id="search-input" placeholder="گەڕان بۆ فیلم..." autocomplete="off">
+                    <div id="search-results-dropdown"></div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div id="menu-btn"><i class="fa-solid fa-bars"></i></div>
+                <!-- ناوی وێبسایت لە هێدەر -->
+                <span class="hidden md:block font-bold text-xl tracking-widest"><span class="text-primary" id="kurd-text">Kurd</span>Cine</span>
+                <div class="flex items-center gap-2">
+                    <span id="user-name-badge" class="text-sm hidden"></span>
+                    <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary cursor-pointer" id="auth-avatar" title="چوونەژوورەوە">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=default" alt="User" id="avatar-img">
+                    </div>
+                </div>
+            </div>
+            <!-- ناوی وێبسایت لە موبایل -->
+            <div class="absolute left-1/2 transform -translate-x-1/2 md:hidden font-bold text-xl tracking-widest">
+                <span class="text-primary" id="kurd-text-mobile">Kurd</span>Cine
+            </div>
+        </header>
+
+        <!-- hero slider section -->
+        <section class="px-6 md:px-12">
+            <div id="hero-slider" class="relative overflow-hidden">
+                <!-- slides will be injected here -->
+            </div>
+        </section>
+
+        <!-- Ad Banner (from supabase) -->
+        <div id="home-ad" class="px-6 md:px-12 mt-8"></div>
+
+        <!-- Filter bar (accordion style) -->
+        <div id="filter-bar" class="px-6 md:px-12 mt-8 hidden">
+            <div class="filter-section">
+                <div class="filter-accordion">
+                    <div class="filter-header" data-filter="country"><span>وڵات</span><i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="filter-content" id="filter-country">
+                        <span class="filter-chip" data-filter="country" data-value="all">هەموو</span>
+                        <span class="filter-chip" data-filter="country" data-value="farsi">فارسی</span>
+                        <span class="filter-chip" data-filter="country" data-value="chinese">چینی</span>
+                        <span class="filter-chip" data-filter="country" data-value="korean">کۆری</span>
+                        <span class="filter-chip" data-filter="country" data-value="european">ئەوروپی</span>
+                        <span class="filter-chip" data-filter="country" data-value="hollywood">هۆڵیود</span>
+                        <span class="filter-chip" data-filter="country" data-value="bollywood">بۆڵیود</span>
+                    </div>
+                </div>
+                <div class="filter-accordion">
+                    <div class="filter-header" data-filter="year"><span>ساڵ</span><i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="filter-content" id="filter-year">
+                        <span class="filter-chip" data-filter="year" data-value="all">هەموو</span>
+                        <span class="filter-chip" data-filter="year" data-value="1990-2010">١٩٩٠–٢٠١٠</span>
+                        <span class="filter-chip" data-filter="year" data-value="2010-2026">٢٠١٠–٢٠٢٦</span>
+                    </div>
+                </div>
+                <div class="filter-accordion">
+                    <div class="filter-header" data-filter="genre"><span>ژانەر</span><i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="filter-content" id="filter-genre">
+                        <span class="filter-chip" data-filter="genre" data-value="all">هەموو</span>
+                        <span class="filter-chip" data-filter="genre" data-value="action">ئەکشن</span>
+                        <span class="filter-chip" data-filter="genre" data-value="drama">دراما</span>
+                        <span class="filter-chip" data-filter="genre" data-value="comedy">کۆمیدی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="mystery">نهێنی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="adventure">سەرکێشی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="romance">ڕۆمانسی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="thriller">هەستبزوێن</span>
+                        <span class="filter-chip" data-filter="genre" data-value="historical">مێژوویی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="horror">ترسناک</span>
+                        <span class="filter-chip" data-filter="genre" data-value="crime">تاوانکاری</span>
+                        <span class="filter-chip" data-filter="genre" data-value="fantasy">خەیاڵی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="documentary">بەڵگەنامەیی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="music">میوزیک</span>
+                        <span class="filter-chip" data-filter="genre" data-value="family">خێزانی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="war">جەنگ</span>
+                        <span class="filter-chip" data-filter="genre" data-value="sports">وەرزشی</span>
+                        <span class="filter-chip" data-filter="genre" data-value="short">کورتە فیلم</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic content area -->
+        <div id="content-area" class="px-6 md:px-12 py-12"></div>
+
+        <!-- Pagination controls -->
+        <div id="pagination-controls" class="flex justify-center items-center gap-4 mt-8 pb-12 hidden">
+            <button class="pagination-btn" id="prev-page"><i class="fa-solid fa-chevron-right ml-2"></i> پێشوو</button>
+            <div id="page-numbers" class="flex gap-2"></div>
+            <button class="pagination-btn" id="next-page">دواتر <i class="fa-solid fa-chevron-left mr-2"></i></button>
+        </div>
+    </main>
+
+    <!-- ===== AUTH MODAL ===== -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-card">
+            <div class="auth-tab">
+                <button id="login-tab" class="active">چوونەژوورەوە</button>
+                <button id="register-tab">تۆمارکردن</button>
+            </div>
+            <div id="login-form" class="auth-form">
+                <input type="email" id="login-email" placeholder="ئیمەیڵ">
+                <input type="password" id="login-password" placeholder="پاسۆرد">
+                <button id="login-btn">چوونەژوورەوە</button>
+            </div>
+            <div id="register-form" class="auth-form hidden">
+                <input type="text" id="register-name" placeholder="ناو">
+                <input type="email" id="register-email" placeholder="ئیمەیڵ">
+                <input type="password" id="register-password" placeholder="پاسۆرد">
+                <button id="register-btn">تۆمارکردن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (modular) -->
+    <script type="module">
+        // ==================== 1. Initialize Firebase (User Database) ====================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, query, where, updateDoc, arrayUnion, arrayRemove, addDoc, deleteDoc, orderBy, limit } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyDm8epermqWjLGg5vxT4WvC9ll_XgAALVM",
+            authDomain: "kurdcine.firebaseapp.com",
+            projectId: "kurdcine",
+            storageBucket: "kurdcine.firebasestorage.app",
+            messagingSenderId: "919350067708",
+            appId: "1:919350067708:web:6ab8b3832a764a9cab3279",
+            measurementId: "G-C7WNXKBMP0"
+        };
+
+        const firebaseApp = initializeApp(firebaseConfig);
+        const dbFirebase = getFirestore(firebaseApp);
+
+        // ==================== 2. Initialize Supabase (Movies Database) ====================
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.7';
+        
+        const supabaseUrl = 'https://acvmynhoafclbxglmxnj.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFjdm15bmhvYWZjbGJ4Z2xteG5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA3MTQzMTgsImV4cCI6MjA4NjI5MDMxOH0.QhfIYightv0oeJMUzLLhsMLi8SriJ2Hbs2nNB94s5FU';
+        const supabase = createClient(supabaseUrl, supabaseKey);
+
+        // ==================== 3. Global Variables ====================
+        let currentUser = null;
+        let currentCategory = null;
+        let currentPage = 1;
+        let currentFilters = { country: 'all', year: 'all', genre: ['all'] }; // genre as array
+        const itemsPerPage = 10;
+        
+        let moviesData = [];
+        let seriesData = [];
+        let seriesMoviesData = [];
+        let animationData = [];
+        let allItems = [];
+        let heroSlides = [];
+        let adData = null;
+
+        // لیستی فیلمەکانی Top 250 (بۆ نیشاندانی باج)
+        const top250Movies = [
+            "The Shawshank Redemption", "The Godfather", "The Dark Knight", "Pulp Fiction", 
+            "The Lord of the Rings: The Return of the King", "Forrest Gump", "Inception",
+            "Fight Club", "The Matrix", "Goodfellas", "The Silence of the Lambs", "Star Wars",
+            "Interstellar", "Parasite", "Joker"
+        ]; // ئەمە تەنها نمونەیە، دەتوانیت زیاد بکەیت
+
+        // ==================== 4. Load Data from Supabase ====================
+        async function loadDataFromSupabase() {
+            // Fetch movies with all details
+            const { data: movies, error: moviesError } = await supabase
+                .from('movies')
+                .select('*');
+            if (moviesError) console.error('Error loading movies:', moviesError);
+            else moviesData = movies.map(m => ({ ...m, category: 'movies' }));
+
+            // Fetch series with seasons & episodes
+            const { data: series, error: seriesError } = await supabase
+                .from('series')
+                .select('*');
+            if (seriesError) console.error('Error loading series:', seriesError);
+            else {
+                seriesData = series.map(s => ({ ...s, category: 'series' }));
+                for (let s of seriesData) {
+                    const { data: seasons, error: seasonsError } = await supabase
+                        .from('seasons')
+                        .select('*')
+                        .eq('series_id', s.id);
+                    if (seasonsError) console.error('Error loading seasons:', seasonsError);
+                    else {
+                        s.seasons = await Promise.all(seasons.map(async (season) => {
+                            const { data: episodes, error: episodesError } = await supabase
+                                .from('episodes')
+                                .select('*')
+                                .eq('season_id', season.id);
+                            if (episodesError) console.error('Error loading episodes:', episodesError);
+                            return { ...season, episodes: episodes || [] };
+                        }));
+                    }
+                }
+            }
+
+            // Fetch series-movies
+            const { data: seriesMovies, error: seriesMoviesError } = await supabase
+                .from('series_movies')
+                .select('*');
+            if (seriesMoviesError) console.error('Error loading series-movies:', seriesMoviesError);
+            else seriesMoviesData = seriesMovies.map(sm => ({ ...sm, category: 'series-movies' }));
+
+            // Fetch animation
+            const { data: animations, error: animationsError } = await supabase
+                .from('animation')
+                .select('*');
+            if (animationsError) console.error('Error loading animations:', animationsError);
+            else animationData = animations.map(a => ({ ...a, category: 'animation' }));
+
+            allItems = [...moviesData, ...seriesData, ...seriesMoviesData, ...animationData];
+            
+            // Fetch hero slides with slide_order
+            const { data: slides, error: slidesError } = await supabase
+                .from('hero_slides')
+                .select('*')
+                .order('slide_order', { ascending: true });
+            if (slidesError) console.error('Error loading hero slides:', slidesError);
+            else heroSlides = slides || [];
+
+            // Fetch active ad
+            const { data: ads, error: adsError } = await supabase
+                .from('ads')
+                .select('*')
+                .eq('active', true)
+                .limit(1);
+            if (adsError) console.error('Error loading ad:', adsError);
+            else adData = ads?.[0] || null;
+
+            // Render home and hero
+            renderHeroSlider();
+            renderAdBanner();
+            showHome();
+        }
+
+        loadDataFromSupabase();
+
+        // ==================== 5. Render Hero Slider ====================
+        function renderHeroSlider() {
+            const slider = document.getElementById('hero-slider');
+            if (!heroSlides.length) {
+                slider.innerHTML = `
+                    <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1616530940355-351fabd9524b?q=80&w=2070')">
+                        <div class="hero-content">
+                            <span class="bg-primary text-black text-xs font-black px-3 py-1 rounded-full inline-block mb-4">ترایلەری نوێ</span>
+                            <h1 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black mb-4 leading-tight">JOKER: <br><span class="text-primary italic">FOLIE À DEUX</span></h1>
+                            <p class="text-gray-300 text-base md:text-lg mb-6">چاوەڕوانکراوترین فیلمی ساڵ</p>
+                            <button class="bg-white text-black px-8 py-3 rounded-2xl font-bold">تەماشاکردن</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            heroSlides.forEach((slide, index) => {
+                html += `
+                    <div class="hero-slide ${index === 0 ? 'active' : ''}" style="background-image: url('${slide.background_image}')">
+                        <div class="hero-content">
+                            <span class="bg-primary text-black text-xs font-black px-3 py-1 rounded-full inline-block mb-4">${slide.badge_text || 'ترایلەری نوێ'}</span>
+                            <h1 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black mb-4 leading-tight">${slide.title_line1}<br><span class="text-primary italic">${slide.title_line2}</span></h1>
+                            <p class="text-gray-300 text-base md:text-lg mb-6">${slide.description}</p>
+                            <button class="bg-white text-black px-8 py-3 rounded-2xl font-bold hover:bg-primary transition" onclick="location.href='${slide.button_link}'">${slide.button_text}</button>
+                        </div>
+                    </div>
+                `;
+            });
+            slider.innerHTML = html;
+
+            // Auto slide
+            let currentSlide = 0;
+            setInterval(() => {
+                const slides = document.querySelectorAll('.hero-slide');
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }, 5000);
+        }
+
+        // ==================== 6. Render Ad Banner ====================
+        function renderAdBanner() {
+            const adDiv = document.getElementById('home-ad');
+            if (adData) {
+                adDiv.innerHTML = `
+                    <div class="ad-banner text-center" style="background-image: url('${adData.background_image}'); background-size: cover;">
+                        <h3 class="text-3xl font-bold mb-2">${adData.title}</h3>
+                        <p class="text-gray-300">${adData.description}</p>
+                        <button class="bg-primary text-black px-8 py-2 rounded-full mt-4 font-bold hover:scale-105 transition" onclick="window.open('${adData.link}', '_blank')">کلیک بکە</button>
+                    </div>
+                `;
+            } else {
+                adDiv.innerHTML = `
+                    <div class="ad-banner text-center">
+                        <h3 class="text-3xl font-bold mb-2">⚡ پێشکەشێکی تایبەت ⚡</h3>
+                        <p class="text-gray-300">ئێستا بۆ ماوەی ٤٨ کاتژمێر، ٥٠٪ داشکاندن لەسەر هەموو فیلمەکان</p>
+                        <button class="bg-primary text-black px-8 py-2 rounded-full mt-4 font-bold hover:scale-105 transition">کلیک بکە</button>
+                    </div>
+                `;
+            }
+        }
+
+        // ==================== 7. Firebase User Functions with Roles ====================
+        async function registerUser(name, email, password) {
+            const userRef = doc(dbFirebase, 'users', email);
+            const userData = {
+                name,
+                email,
+                password,
+                avatar: null,
+                bio: '',
+                role: 'user', // default role: user
+                lists: [],
+                watchedCount: 0,
+                createdAt: new Date().toISOString()
+            };
+            await setDoc(userRef, userData);
+            return userData;
+        }
+
+        async function loginUser(email, password) {
+            const userRef = doc(dbFirebase, 'users', email);
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists()) {
+                const user = userSnap.data();
+                if (user.password === password) {
+                    return user;
+                }
+            }
+            return null;
+        }
+
+        async function updateUserProfile(email, updates) {
+            const userRef = doc(dbFirebase, 'users', email);
+            await updateDoc(userRef, updates);
+        }
+
+        async function getUserByEmail(email) {
+            const userRef = doc(dbFirebase, 'users', email);
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists()) {
+                return { id: userSnap.id, ...userSnap.data() };
+            }
+            return null;
+        }
+
+        async function getAllStaff() {
+            const usersRef = collection(dbFirebase, 'users');
+            const q = query(usersRef, where('role', 'in', ['admin', 'editor', 'translator', 'designer']));
+            const snapshot = await getDocs(q);
+            return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        }
+
+        // Comments & Ratings
+        async function addComment(content, itemId, itemType) {
+            if (!currentUser) return;
+            const commentRef = collection(dbFirebase, 'comments');
+            await addDoc(commentRef, {
+                userId: currentUser.email,
+                userName: currentUser.name,
+                userAvatar: currentUser.avatar,
+                content,
+                itemId,
+                itemType,
+                createdAt: new Date().toISOString()
+            });
+        }
+
+        async function getComments(itemId) {
+            const q = query(collection(dbFirebase, 'comments'), where('itemId', '==', itemId));
+            const snapshot = await getDocs(q);
+            return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        }
+
+        async function addRating(value, itemId, itemType) {
+            if (!currentUser) return;
+            const ratingRef = collection(dbFirebase, 'ratings');
+            // Check if already rated
+            const q = query(collection(dbFirebase, 'ratings'), where('userId', '==', currentUser.email), where('itemId', '==', itemId));
+            const existing = await getDocs(q);
+            if (!existing.empty) {
+                // update
+                const docId = existing.docs[0].id;
+                await updateDoc(doc(dbFirebase, 'ratings', docId), { value });
+            } else {
+                await addDoc(ratingRef, {
+                    userId: currentUser.email,
+                    itemId,
+                    itemType,
+                    value,
+                    createdAt: new Date().toISOString()
+                });
+            }
+        }
+
+        async function getAverageRating(itemId) {
+            const q = query(collection(dbFirebase, 'ratings'), where('itemId', '==', itemId));
+            const snapshot = await getDocs(q);
+            if (snapshot.empty) return { avg: 0, count: 0 };
+            const total = snapshot.docs.reduce((acc, doc) => acc + doc.data().value, 0);
+            return { avg: total / snapshot.size, count: snapshot.size };
+        }
+
+        // ==================== 8. Render Functions ====================
+        function renderCard(item) {
+            // پشکنین بۆ نیشاندانی باجی Top 250
+            const isTop250 = top250Movies.includes(item.title);
+            
+            return `
+                <div class="movie-card group cursor-pointer" data-id="${item.id}" data-category="${item.category}">
+                    <div class="relative aspect-[2/3] rounded-[2rem] overflow-hidden glass-card border border-white/5">
+                        <img src="${item.poster_url || item.img}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" loading="lazy">
+                        <div class="absolute top-4 right-4 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg text-xs text-yellow-400">★ ${item.imdb_rating || item.rate || '0'}</div>
+                        ${isTop250 ? '<div class="absolute top-4 left-4 bg-gold text-black px-2 py-1 rounded-lg text-xs font-bold" style="background: gold; color: black;">🏆 Top 250</div>' : ''}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <div class="w-14 h-14 bg-primary rounded-full flex items-center justify-center text-black scale-50 group-hover:scale-100 transition-transform glow-primary">
+                                <i class="fa-solid fa-play"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <h3 class="mt-4 font-bold text-lg group-hover:text-primary transition">${item.title}</h3>
+                    <p class="text-gray-500 text-sm">${item.country || ''} • ${item.year || ''} • ${item.genre || ''}</p>
+                </div>
+            `;
+        }
+
+        // ** چارەسەری فلتەر: گۆڕینی filterData بۆ پشتگیری فرە ژانەر **
+        function filterData(data) {
+            return data.filter(item => {
+                // وڵات
+                if (currentFilters.country !== 'all' && item.country !== currentFilters.country) return false;
+                
+                // ساڵ
+                if (currentFilters.year !== 'all') {
+                    if (currentFilters.year === '1990-2010' && (item.year < 1990 || item.year > 2010)) return false;
+                    if (currentFilters.year === '2010-2026' && (item.year < 2010 || item.year > 2026)) return false;
+                }
+                
+                // ** ژانەر (فرە هەڵبژاردن) **
+                if (!currentFilters.genre.includes('all')) {
+                    const itemGenres = item.genre ? item.genre.split(',').map(g => g.trim()) : [];
+                    // ئەگەر هیچ ژانەرێک هەڵنەبژێردرابێت، هەموو پیشان بدرێت
+                    if (currentFilters.genre.length > 0) {
+                        // پێویستە لانیکەم یەکێک لە ژانەرە هەڵبژێردراوەکان لە ناو ژانەرەکانی فیلمەکەدا بێت
+                        const hasMatch = currentFilters.genre.some(g => itemGenres.includes(g));
+                        if (!hasMatch) return false;
+                    }
+                }
+                
+                return true;
+            });
+        }
+
+        async function renderCategoryPage(category, page) {
+            let data = [];
+            if (category === 'movies') data = moviesData;
+            else if (category === 'series') data = seriesData;
+            else if (category === 'series-movies') data = seriesMoviesData;
+            else if (category === 'animation') data = animationData;
+
+            const filtered = filterData(data);
+            const totalPages = Math.ceil(filtered.length / itemsPerPage) || 1;
+            if (page > totalPages) page = totalPages;
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filtered.slice(start, end);
+
+            let html = `<h2 class="text-2xl font-bold mb-6">${
+                category === 'movies' ? 'فیلمەکان' :
+                category === 'series' ? 'زنجیرەکان' :
+                category === 'series-movies' ? 'زنجیرەفیلم' : 'ئەنیمەیشن'
+            } (${filtered.length})</h2>`;
+            
+            if (pageData.length === 0) {
+                html += '<p class="text-center text-gray-500 py-12">هیچ فیلمێک نەدۆزرایەوە</p>';
+            } else {
+                html += `<div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">`;
+                pageData.forEach(item => html += renderCard(item));
+                html += `</div>`;
+            }
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.remove('hidden');
+            updatePagination(totalPages, page, category);
+            
+            document.querySelectorAll('.movie-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    const item = allItems.find(i => i.id == id);
+                    if (item.category === 'series') showSeriesDetail(id);
+                    else showMovieDetail(id);
+                });
+            });
+        }
+
+        function updatePagination(totalPages, currentPage, category) {
+            const pageNumbers = document.getElementById('page-numbers');
+            const prevBtn = document.getElementById('prev-page');
+            const nextBtn = document.getElementById('next-page');
+
+            pageNumbers.innerHTML = '';
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                btn.textContent = i;
+                btn.addEventListener('click', () => renderCategoryPage(category, i));
+                pageNumbers.appendChild(btn);
+            }
+
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === totalPages;
+            prevBtn.onclick = () => { if (currentPage > 1) renderCategoryPage(category, currentPage - 1); };
+            nextBtn.onclick = () => { if (currentPage < totalPages) renderCategoryPage(category, currentPage + 1); };
+        }
+
+        // Function to find similar movies (based on genre and country)
+        function findSimilarMovies(item, limit = 5) {
+            if (!item || !allItems.length) return [];
+            
+            return allItems
+                .filter(i => i.id !== item.id && i.category === item.category) // same category, not current
+                .map(i => {
+                    let score = 0;
+                    if (i.genre === item.genre) score += 3;
+                    if (i.country === item.country) score += 2;
+                    if (i.year && item.year && Math.abs(i.year - item.year) <= 5) score += 1;
+                    return { item: i, score };
+                })
+                .filter(i => i.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .slice(0, limit)
+                .map(i => i.item);
+        }
+
+        // فەنکشنی پلەیەر لابراوە - لە جێگای ڕاستەوخۆ ڕەوانەکردن بۆ دەرەوە
+
+        // Movie Detail Page with Comments, Ratings, Downloads, Servers and Similar Movies
+        async function showMovieDetail(id) {
+            const item = allItems.find(i => i.id == id);
+            if (!item) return;
+
+            // Fetch download links from supabase
+            const { data: downloadLinks, error } = await supabase
+                .from('download_links')
+                .select('*')
+                .eq('item_id', id);
+            const servers = downloadLinks || [];
+
+            // Fetch video servers (only MP4)
+            const { data: videoServers, error: videoError } = await supabase
+                .from('video_servers')
+                .select('*')
+                .eq('item_id', id)
+                .eq('server_type', 'mp4'); // تەنها MP4
+
+            // Fetch comments and ratings
+            const comments = await getComments(id);
+            const ratingData = await getAverageRating(id);
+
+            // Check if in user's list
+            let inMyList = false;
+            if (currentUser) {
+                const userList = await getUserList(currentUser.email);
+                inMyList = userList.some(i => i.id == id);
+            }
+
+            // Actors list (if stored as array in item.actors)
+            const actors = item.actors ? item.actors.split(',').map(a => a.trim()) : [];
+
+            // Find similar movies
+            const similarMovies = findSimilarMovies(item, 5);
+
+            const html = `
+                <div class="detail-page">
+                    <button class="mb-6 text-primary hover:underline" id="back-btn"><i class="fa-solid fa-arrow-right ml-2"></i> گەڕانەوە</button>
+                    
+                    <div class="detail-grid">
+                        <div class="detail-poster">
+                            <img src="${item.poster_url || item.img}" alt="${item.title}" loading="lazy">
+                        </div>
+                        <div class="detail-info">
+                            <h1>${item.title}</h1>
+                            <div class="detail-meta">
+                                <span>${item.year}</span>
+                                <span>${item.country}</span>
+                                <span>${item.genre}</span>
+                                <span>${item.runtime} خولەک</span>
+                            </div>
+                            <p class="detail-description">${item.description || item.desc || 'بەڵگەنامە نییە'}</p>
+                            
+                            <div class="info-grid">
+                                <div class="info-item"><span class="info-label">IMDb</span><span class="info-value">${item.imdb_rating || 'N/A'}</span></div>
+                                <div class="info-item"><span class="info-label">ڕێکەوت</span><span class="info-value">${item.release_date || 'نادیار'}</span></div>
+                                <div class="info-item"><span class="info-label">دەرهێنەر</span><span class="info-value">${item.director || 'نادیار'}</span></div>
+                                <div class="info-item"><span class="info-label">کۆمپانیا</span><span class="info-value">${item.company || 'نادیار'}</span></div>
+                            </div>
+
+                            ${actors.length ? `
+                                <div class="actor-list">
+                                    ${actors.map(actor => `
+                                        <div class="actor-item">
+                                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${actor}" alt="${actor}" loading="lazy">
+                                            <span class="text-xs">${actor}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+
+                            <div class="detail-buttons">
+                                <button class="detail-btn" id="watch-btn"><i class="fa-regular fa-circle-play"></i> بینین</button>
+                                <button class="detail-btn" id="download-btn"><i class="fa-solid fa-download"></i> دابەزاندن</button>
+                                <button class="detail-btn" id="add-to-list-btn" data-id="${item.id}">
+                                    <i class="fa-${inMyList ? 'solid' : 'regular'} fa-bookmark"></i> 
+                                    ${inMyList ? 'لابردن لە لیست' : 'زیادکردن بۆ لیست'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Server List Section (instead of player) -->
+                    <div id="player-section" class="mt-8 hidden"></div>
+
+                    <!-- Download Section (hidden) -->
+                    <div id="download-section" class="mt-8 hidden">
+                        <h3 class="text-2xl font-bold mb-4">بەستەرەکانی دابەزاندن</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${servers.map(link => `
+                                <a href="${link.url}" target="_blank" class="glass-card p-4 rounded-2xl flex items-center gap-3 hover:border-primary transition">
+                                    <i class="fa-solid fa-download text-primary"></i>
+                                    <div>
+                                        <div class="font-bold">${link.server_name}</div>
+                                        <div class="text-sm text-gray-400">کوالیتی ${link.quality || 'HD'}</div>
+                                    </div>
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Similar Movies Section -->
+                    ${similarMovies.length ? `
+                        <div class="mt-12">
+                            <h3 class="text-2xl font-bold mb-6">فیلمە هاوشێوەکان</h3>
+                            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                                ${similarMovies.map(m => renderCard(m)).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Rating & Comments -->
+                    <div class="mt-12">
+                        <h3 class="text-2xl font-bold mb-4">نرخاندن و بۆچوونەکان</h3>
+                        <div class="rating-summary">
+                            <div class="average-rating">
+                                <div class="number">${ratingData.avg.toFixed(1)}</div>
+                                <div class="stars">${'★'.repeat(Math.round(ratingData.avg))}${'☆'.repeat(5 - Math.round(ratingData.avg))}</div>
+                                <div class="total-ratings">(${ratingData.count} نرخاندن)</div>
+                            </div>
+                            ${currentUser ? `
+                                <div class="rating-input">
+                                    <select id="rating-value">
+                                        <option value="1">١</option>
+                                        <option value="2">٢</option>
+                                        <option value="3">٣</option>
+                                        <option value="4">٤</option>
+                                        <option value="5">٥</option>
+                                    </select>
+                                    <button id="submit-rating">نرخاندن</button>
+                                </div>
+                            ` : '<p class="text-gray-400">بۆ نرخاندن تکایە بچۆرە ژوورەوە</p>'}
+                        </div>
+
+                        <div class="comments-section">
+                            ${currentUser ? `
+                                <div class="flex gap-2 mb-6">
+                                    <input type="text" id="comment-input" placeholder="بۆچوونی خۆت بنووسە..." class="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2">
+                                    <button id="submit-comment" class="bg-primary text-black px-6 py-2 rounded-full font-bold">ناردن</button>
+                                </div>
+                            ` : ''}
+                            <div id="comments-list">
+                                ${comments.map(c => `
+                                    <div class="comment-card">
+                                        <img src="${c.userAvatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed='+c.userId}" class="comment-avatar" onclick="viewUserProfile('${c.userId}')" loading="lazy">
+                                        <div class="flex-1">
+                                            <div class="flex justify-between">
+                                                <span class="font-bold cursor-pointer hover:text-primary" onclick="viewUserProfile('${c.userId}')">${c.userName}</span>
+                                                <span class="text-xs text-gray-500">${new Date(c.createdAt).toLocaleDateString('ku')}</span>
+                                            </div>
+                                            <p class="text-gray-300 mt-1">${c.content}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            // Back button
+            document.getElementById('back-btn').addEventListener('click', () => {
+                if (currentCategory) { renderCategoryPage(currentCategory, currentPage); document.getElementById('filter-bar').classList.remove('hidden'); }
+                else showHome();
+                document.getElementById('home-ad').style.display = 'block';
+            });
+
+            // Add to list
+            document.getElementById('add-to-list-btn').addEventListener('click', async (e) => {
+                if (!currentUser) { alert('تکایە سەرەتا بچۆرە ژوورەوە.'); openAuthModal(); return; }
+                const btn = e.currentTarget;
+                const id = btn.dataset.id;
+                if (inMyList) {
+                    await removeFromUserList(currentUser.email, id);
+                    btn.innerHTML = '<i class="fa-regular fa-bookmark"></i> زیادکردن بۆ لیست';
+                    inMyList = false;
+                } else {
+                    await addToUserList(currentUser.email, item);
+                    btn.innerHTML = '<i class="fa-solid fa-bookmark"></i> لابردن لە لیست';
+                    inMyList = true;
+                }
+            });
+
+            // Watch button -> show server links instead of player
+            document.getElementById('watch-btn').addEventListener('click', async () => {
+                const playerSection = document.getElementById('player-section');
+                
+                if (videoServers && videoServers.length) {
+                    let serverHtml = '<h3 class="text-2xl font-bold mb-4">هەڵبژاردنی سێرڤەر بۆ بینین</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+                    videoServers.forEach(server => {
+                        serverHtml += `<a href="${server.url}" target="_blank" class="glass-card p-4 rounded-2xl flex items-center gap-3 hover:border-primary transition">
+                            <i class="fa-solid fa-play text-primary"></i>
+                            <div>
+                                <div class="font-bold">${server.server_name}</div>
+                                <div class="text-sm text-gray-400">کرتە بکە بۆ بینین لە دەرەوە</div>
+                            </div>
+                        </a>`;
+                    });
+                    serverHtml += '</div>';
+                    playerSection.innerHTML = serverHtml;
+                    playerSection.classList.remove('hidden');
+                } else {
+                    playerSection.innerHTML = '<p class="text-gray-400">هیچ سێرڤەرێکی MP4 بەردەست نییە</p>';
+                    playerSection.classList.remove('hidden');
+                }
+            });
+
+            // Download button
+            document.getElementById('download-btn').addEventListener('click', () => {
+                document.getElementById('download-section').classList.toggle('hidden');
+            });
+
+            // Rating
+            if (currentUser) {
+                document.getElementById('submit-rating')?.addEventListener('click', async () => {
+                    const val = parseInt(document.getElementById('rating-value').value);
+                    await addRating(val, id, item.category);
+                    alert('نرخاندن تۆمارکرا');
+                    showMovieDetail(id); // refresh
+                });
+            }
+
+            // Comment
+            if (currentUser) {
+                document.getElementById('submit-comment')?.addEventListener('click', async () => {
+                    const content = document.getElementById('comment-input').value.trim();
+                    if (!content) return;
+                    await addComment(content, id, item.category);
+                    document.getElementById('comment-input').value = '';
+                    showMovieDetail(id); // refresh
+                });
+            }
+
+            // Similar movies click handlers
+            document.querySelectorAll('.movie-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const simId = card.dataset.id;
+                    const simItem = allItems.find(i => i.id == simId);
+                    if (simItem.category === 'series') showSeriesDetail(simId);
+                    else showMovieDetail(simId);
+                });
+            });
+        }
+
+        // View another user's profile
+        window.viewUserProfile = async function(email) {
+            const user = await getUserByEmail(email);
+            if (!user) return;
+
+            const html = `
+                <div class="detail-page">
+                    <button class="mb-6 text-primary hover:underline" id="back-btn"><i class="fa-solid fa-arrow-right ml-2"></i> گەڕانەوە</button>
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <img src="${user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.email}`}" alt="avatar" loading="lazy">
+                        </div>
+                        <div class="profile-info">
+                            <h3 class="text-3xl font-bold">${user.name}</h3>
+                            <p class="text-gray-400">${user.email}</p>
+                            <p class="mt-2"><span class="role-badge text-base">${
+                                user.role === 'admin' ? 'بەڕێوبەری جێبەجێکار' : 
+                                user.role === 'editor' ? 'بەڕێوبەری ناوەڕۆک' : 
+                                user.role === 'designer' ? 'دیزاینەر' : 
+                                user.role === 'translator' ? 'وەرگێر' : 'ئەندام'
+                            }</span></p>
+                        </div>
+                    </div>
+                    <div class="profile-bio mt-6">
+                        <p class="text-gray-300">${user.bio || 'هیچ بایۆیەک نەنووسراوە'}</p>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat"><span class="value">${user.lists?.length || 0}</span><span> فیلم لە لیست</span></div>
+                        <div class="profile-stat"><span class="value">${user.watchedCount || 0}</span><span> فیلمی بینیوە</span></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            document.getElementById('back-btn').addEventListener('click', () => {
+                if (currentCategory) { renderCategoryPage(currentCategory, currentPage); document.getElementById('filter-bar').classList.remove('hidden'); }
+                else showHome();
+                document.getElementById('home-ad').style.display = 'block';
+            });
+        };
+
+        // ==================== 9. ڕیزبەندی فیلم و زنجیرە و ئەنیمەیشن بەپێی نمرەی وێبسایت ====================
+        async function showRankingPage() {
+            // کۆکردنەوەی هەموو نرخاندنەکان
+            const ratingsRef = collection(dbFirebase, 'ratings');
+            const ratingsSnapshot = await getDocs(ratingsRef);
+            const ratings = ratingsSnapshot.docs.map(doc => doc.data());
+
+            // کۆکردنەوەی نمرەکان بۆ هەر بەندێک
+            const itemRatings = {};
+            ratings.forEach(r => {
+                if (!itemRatings[r.itemId]) {
+                    itemRatings[r.itemId] = { total: 0, count: 0 };
+                }
+                itemRatings[r.itemId].total += r.value;
+                itemRatings[r.itemId].count += 1;
+            });
+
+            // کۆکردنەوەی ناوەند
+            const avgRatings = {};
+            Object.keys(itemRatings).forEach(id => {
+                avgRatings[id] = itemRatings[id].total / itemRatings[id].count;
+            });
+
+            // پێکهێنانی لیستی فیلم و زنجیرە و ئەنیمەیشن بە نمرە
+            const moviesWithRating = moviesData.map(m => ({
+                ...m,
+                avgRating: avgRatings[m.id] || 0,
+                ratingCount: itemRatings[m.id]?.count || 0
+            })).filter(m => m.avgRating > 0).sort((a, b) => b.avgRating - a.avgRating);
+
+            const seriesWithRating = seriesData.map(s => ({
+                ...s,
+                avgRating: avgRatings[s.id] || 0,
+                ratingCount: itemRatings[s.id]?.count || 0
+            })).filter(s => s.avgRating > 0).sort((a, b) => b.avgRating - a.avgRating);
+
+            const animationWithRating = animationData.map(a => ({
+                ...a,
+                avgRating: avgRatings[a.id] || 0,
+                ratingCount: itemRatings[a.id]?.count || 0
+            })).filter(a => a.avgRating > 0).sort((a, b) => b.avgRating - a.avgRating);
+
+            // دیزاینی ڕیزبەندی
+            function renderRankingItem(item, index) {
+                let rankClass = '';
+                if (index === 0) rankClass = 'first';
+                else if (index === 1) rankClass = 'second';
+                else if (index === 2) rankClass = 'third';
+
+                return `
+                    <div class="ranking-item ${rankClass}" onclick="handleRankingClick('${item.id}', '${item.category}')">
+                        <div class="ranking-position">${index + 1}</div>
+                        <div class="ranking-info">
+                            <div class="ranking-title">${item.title}</div>
+                            <div class="ranking-meta">${item.year || ''} • ${item.country || ''} • ${item.genre || ''}</div>
+                        </div>
+                        <div class="ranking-rating">
+                            ★ ${item.avgRating.toFixed(1)} (${item.ratingCount})
+                        </div>
+                    </div>
+                `;
+            }
+
+            const html = `
+                <div class="detail-page">
+                    <h2 class="text-3xl font-bold mb-8 text-center">ڕیزبەندی بەپێی نمرەی KurdCine</h2>
+                    
+                    <div class="ranking-tabs" id="ranking-tabs">
+                        <button class="ranking-tab active" data-type="movies">فیلم</button>
+                        <button class="ranking-tab" data-type="series">زنجیرە</button>
+                        <button class="ranking-tab" data-type="animation">ئەنیمەیشن</button>
+                    </div>
+
+                    <div id="ranking-movies" class="ranking-section active">
+                        <div class="ranking-list">
+                            ${moviesWithRating.slice(0, 20).map(renderRankingItem).join('')}
+                        </div>
+                    </div>
+
+                    <div id="ranking-series" class="ranking-section">
+                        <div class="ranking-list">
+                            ${seriesWithRating.slice(0, 20).map(renderRankingItem).join('')}
+                        </div>
+                    </div>
+
+                    <div id="ranking-animation" class="ranking-section">
+                        <div class="ranking-list">
+                            ${animationWithRating.slice(0, 20).map(renderRankingItem).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            // Tab switching
+            document.querySelectorAll('.ranking-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.ranking-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    const type = tab.dataset.type;
+                    document.querySelectorAll('.ranking-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    document.getElementById(`ranking-${type}`).classList.add('active');
+                });
+            });
+
+            // Define click handler for ranking items
+            window.handleRankingClick = (id, category) => {
+                const item = allItems.find(i => i.id == id);
+                if (category === 'series') showSeriesDetail(id);
+                else showMovieDetail(id);
+            };
+        }
+
+        // ==================== 10. Staff Ranking (original) ====================
+        async function showStaffRanking() {
+            const usersRef = collection(dbFirebase, 'users');
+            const snapshot = await getDocs(usersRef);
+            const allUsers = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+            // پێناسەی ڕۆڵەکان
+            const roles = {
+                translator: 'وەرگێر',
+                designer: 'دیزاینەر',
+                user: 'بەکارهێنەر'
+            };
+
+            // کۆکردنەوەی بەکارهێنەران بەپێی ڕۆڵ
+            const translatorUsers = allUsers.filter(u => u.role === 'translator');
+            const designerUsers = allUsers.filter(u => u.role === 'designer');
+            const normalUsers = allUsers.filter(u => u.role === 'user');
+
+            // ڕیزکردن بەپێی ژمارەی فیلمە بینراوەکان (watchedCount)
+            const sortByWatched = (a, b) => (b.watchedCount || 0) - (a.watchedCount || 0);
+
+            const topTranslators = translatorUsers.sort(sortByWatched);
+            const topDesigners = designerUsers.sort(sortByWatched);
+            const topUsers = normalUsers.sort(sortByWatched).slice(0, 10); // تەنها ١٠ باشترین
+
+            function renderRankingCard(user, rank, medalClass = '') {
+                return `
+                    <div class="ranking-card ${medalClass}" onclick="viewUserProfile('${user.email}')">
+                        <div class="ranking-medal">پلەی ${rank}</div>
+                        <img src="${user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.email}`}" class="ranking-avatar" loading="lazy">
+                        <div class="ranking-name">${user.name}</div>
+                        <div class="ranking-role">${roles[user.role] || user.role}</div>
+                        <div class="ranking-stats">
+                            <div>
+                                <div class="number">${user.watchedCount || 0}</div>
+                                <div>فیلم</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const html = `
+                <div class="detail-page">
+                    <h2 class="text-3xl font-bold mb-8 text-center">ڕیزبەندی ستاف و بەکارهێنەران</h2>
+                    
+                    <div class="staff-tabs" id="staff-rank-tabs">
+                        <button class="staff-tab active" data-role="translator">وەرگێرەکان</button>
+                        <button class="staff-tab" data-role="designer">دیزاینەرەکان</button>
+                        <button class="staff-tab" data-role="user">بەکارهێنەرەکان</button>
+                    </div>
+
+                    <!-- وەرگێرەکان -->
+                    <div id="rank-translator" class="rank-section">
+                        <div class="staff-ranking">
+                            ${topTranslators[0] ? renderRankingCard(topTranslators[0], 'یەکەم', 'first') : ''}
+                            ${topTranslators[1] ? renderRankingCard(topTranslators[1], 'دووەم', 'second') : ''}
+                            ${topTranslators[2] ? renderRankingCard(topTranslators[2], 'سێیەم', 'third') : ''}
+                        </div>
+                        <div class="staff-grid mt-8">
+                            ${topTranslators.slice(3).map((u, idx) => renderRankingCard(u, idx + 4)).join('')}
+                        </div>
+                    </div>
+
+                    <!-- دیزاینەرەکان (هەمان شێوە) -->
+                    <div id="rank-designer" class="rank-section" style="display: none;">
+                        <div class="staff-ranking">
+                            ${topDesigners[0] ? renderRankingCard(topDesigners[0], 'یەکەم', 'first') : ''}
+                            ${topDesigners[1] ? renderRankingCard(topDesigners[1], 'دووەم', 'second') : ''}
+                            ${topDesigners[2] ? renderRankingCard(topDesigners[2], 'سێیەم', 'third') : ''}
+                        </div>
+                        <div class="staff-grid mt-8">
+                            ${topDesigners.slice(3).map((u, idx) => renderRankingCard(u, idx + 4)).join('')}
+                        </div>
+                    </div>
+
+                    <!-- بەکارهێنەرە ئاساییەکان -->
+                    <div id="rank-user" class="rank-section" style="display: none;">
+                        <div class="staff-ranking">
+                            ${topUsers[0] ? renderRankingCard(topUsers[0], 'یەکەم', 'first') : ''}
+                            ${topUsers[1] ? renderRankingCard(topUsers[1], 'دووەم', 'second') : ''}
+                            ${topUsers[2] ? renderRankingCard(topUsers[2], 'سێیەم', 'third') : ''}
+                        </div>
+                        <div class="staff-grid mt-8">
+                            ${topUsers.slice(3).map((u, idx) => renderRankingCard(u, idx + 4)).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            // Tab switching
+            document.querySelectorAll('#staff-rank-tabs .staff-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('#staff-rank-tabs .staff-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    const role = tab.dataset.role;
+                    document.querySelectorAll('.rank-section').forEach(section => {
+                        section.style.display = 'none';
+                    });
+                    document.getElementById(`rank-${role}`).style.display = 'block';
+                });
+            });
+        }
+
+        // Staff Page (original)
+        async function showStaffPage() {
+            const staff = await getAllStaff();
+            
+            const staffByRole = {
+                admin: staff.filter(s => s.role === 'admin'),
+                editor: staff.filter(s => s.role === 'editor'),
+                translator: staff.filter(s => s.role === 'translator'),
+                designer: staff.filter(s => s.role === 'designer')
+            };
+
+            const roleNames = {
+                admin: 'بەڕێوبەری جێبەجێکار',
+                editor: 'بەڕێوبەری ناوەڕۆک',
+                translator: 'وەرگێر',
+                designer: 'دیزاینەر'
+            };
+
+            const html = `
+                <div class="detail-page">
+                    <h2 class="text-3xl font-bold mb-8 text-center">تیمی KurdCine</h2>
+                    
+                    <div class="staff-tabs" id="staff-tabs">
+                        <button class="staff-tab active" data-role="admin">بەڕێوبەری جێبەجێکار (${staffByRole.admin.length})</button>
+                        <button class="staff-tab" data-role="editor">بەڕێوبەری ناوەڕۆک (${staffByRole.editor.length})</button>
+                        <button class="staff-tab" data-role="translator">وەرگێر (${staffByRole.translator.length})</button>
+                        <button class="staff-tab" data-role="designer">دیزاینەر (${staffByRole.designer.length})</button>
+                    </div>
+
+                    ${Object.entries(staffByRole).map(([role, members]) => `
+                        <div class="staff-grid" id="staff-${role}" style="${role !== 'admin' ? 'display: none;' : ''}">
+                            ${members.map(member => `
+                                <div class="staff-card" onclick="viewUserProfile('${member.email}')">
+                                    <img src="${member.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.email}`}" class="staff-avatar" loading="lazy">
+                                    <div class="staff-name">${member.name}</div>
+                                    <div class="staff-role">${roleNames[member.role]}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `).join('')}
+                    
+                    <div class="text-center mt-8">
+                        <button id="show-ranking-btn" class="bg-primary text-black px-8 py-3 rounded-full font-bold">بینینی ڕیزبەندی</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            // Tab switching
+            document.querySelectorAll('.staff-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.staff-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    const role = tab.dataset.role;
+                    document.querySelectorAll('[id^="staff-"]').forEach(grid => {
+                        grid.style.display = 'none';
+                    });
+                    document.getElementById(`staff-${role}`).style.display = 'grid';
+                });
+            });
+
+            document.getElementById('show-ranking-btn').addEventListener('click', showStaffRanking);
+        }
+
+        // Series Detail Page (similar, with episodes & servers per episode)
+        async function showSeriesDetail(id) {
+            const item = allItems.find(i => i.id == id);
+            if (!item) return;
+
+            let seasonsHtml = '';
+            if (item.seasons) {
+                for (let season of item.seasons) {
+                    let episodesHtml = '';
+                    for (let ep of season.episodes) {
+                        // Fetch servers for this episode (only MP4)
+                        const { data: epServers } = await supabase
+                            .from('episode_servers')
+                            .select('*')
+                            .eq('episode_id', ep.id)
+                            .eq('server_type', 'mp4'); // تەنها MP4
+                        episodesHtml += `
+                            <div class="episode-item" data-episode-id="${ep.id}" data-servers='${JSON.stringify(epServers)}'>
+                                <span class="episode-title">ئەڵقەی ${ep.episode_number}: ${ep.title}</span>
+                                <span class="episode-runtime">${ep.runtime} خولەک</span>
+                            </div>
+                        `;
+                    }
+                    seasonsHtml += `
+                        <div class="season-accordion">
+                            <div class="season-header" data-season="${season.season_number}">
+                                <span>وەرزی ${season.season_number}</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                            <div class="episode-list" id="episodes-${season.season_number}">
+                                ${episodesHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // Find similar series
+            const similarSeries = findSimilarMovies(item, 5);
+
+            const html = `
+                <div class="detail-page">
+                    <button class="mb-6 text-primary hover:underline" id="back-btn"><i class="fa-solid fa-arrow-right ml-2"></i> گەڕانەوە</button>
+                    <div class="detail-grid">
+                        <div class="detail-poster"><img src="${item.poster_url}" alt="${item.title}" loading="lazy"></div>
+                        <div class="detail-info">
+                            <h1>${item.title}</h1>
+                            <div class="detail-meta">
+                                <span>${item.year}</span>
+                                <span>${item.country}</span>
+                                <span>${item.genre}</span>
+                            </div>
+                            <p class="detail-description">${item.description}</p>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="text-2xl font-bold mb-4">وەرز و ئەڵقەکان</h3>
+                        ${seasonsHtml}
+                    </div>
+
+                    ${similarSeries.length ? `
+                        <div class="mt-12">
+                            <h3 class="text-2xl font-bold mb-6">زنجیرە هاوشێوەکان</h3>
+                            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                                ${similarSeries.map(m => renderCard(m)).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Server list section (instead of player) -->
+                    <div id="episode-server-section" class="mt-8 hidden"></div>
+                </div>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            document.getElementById('back-btn').addEventListener('click', () => {
+                if (currentCategory) { renderCategoryPage(currentCategory, currentPage); document.getElementById('filter-bar').classList.remove('hidden'); }
+                else showHome();
+                document.getElementById('home-ad').style.display = 'block';
+            });
+
+            // Season accordion
+            document.querySelectorAll('.season-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const seasonNum = header.dataset.season;
+                    const episodeList = document.getElementById(`episodes-${seasonNum}`);
+                    header.classList.toggle('open');
+                    episodeList.classList.toggle('open');
+                });
+            });
+
+            // Episode click - show server links
+            document.querySelectorAll('.episode-item').forEach(ep => {
+                ep.addEventListener('click', () => {
+                    const servers = JSON.parse(ep.dataset.servers || '[]');
+                    const serverSection = document.getElementById('episode-server-section');
+                    
+                    if (servers.length) {
+                        let serverHtml = '<h3 class="text-2xl font-bold mb-4">هەڵبژاردنی سێرڤەر بۆ بینین</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+                        servers.forEach(server => {
+                            serverHtml += `<a href="${server.url}" target="_blank" class="glass-card p-4 rounded-2xl flex items-center gap-3 hover:border-primary transition">
+                                <i class="fa-solid fa-play text-primary"></i>
+                                <div>
+                                    <div class="font-bold">${server.server_name}</div>
+                                    <div class="text-sm text-gray-400">کرتە بکە بۆ بینین لە دەرەوە</div>
+                                </div>
+                            </a>`;
+                        });
+                        serverHtml += '</div>';
+                        serverSection.innerHTML = serverHtml;
+                        serverSection.classList.remove('hidden');
+                    } else {
+                        serverSection.innerHTML = '<p class="text-gray-400">هیچ سێرڤەرێکی MP4 نییە</p>';
+                        serverSection.classList.remove('hidden');
+                    }
+                });
+            });
+
+            // Similar series click handlers
+            document.querySelectorAll('.movie-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const simId = card.dataset.id;
+                    const simItem = allItems.find(i => i.id == simId);
+                    if (simItem.category === 'series') showSeriesDetail(simId);
+                    else showMovieDetail(simId);
+                });
+            });
+        }
+
+        // Home Page
+        function renderHome() {
+            const randomMovies = [...moviesData].sort(() => 0.5 - Math.random()).slice(0, 5);
+            const randomSeries = [...seriesData].sort(() => 0.5 - Math.random()).slice(0, 5);
+            return `
+                <div class="mb-12"><h2 class="text-2xl font-bold mb-6">نوێترین فیلمەکان</h2><div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">${randomMovies.map(renderCard).join('')}</div></div>
+                <div class="mb-12"><h2 class="text-2xl font-bold mb-6">نوێترین زنجیرەکان</h2><div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">${randomSeries.map(renderCard).join('')}</div></div>
+            `;
+        }
+
+        function showHome() {
+            document.getElementById('content-area').innerHTML = renderHome();
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'block';
+            currentCategory = null;
+
+            document.querySelectorAll('.movie-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    const item = allItems.find(i => i.id == id);
+                    if (item.category === 'series') showSeriesDetail(id);
+                    else showMovieDetail(id);
+                });
+            });
+        }
+
+        // ==================== 11. Live Search ====================
+        const searchIconBtn = document.getElementById('search-icon-btn');
+        const searchBox = document.getElementById('search-box');
+        const searchInput = document.getElementById('search-input');
+        const searchDropdown = document.getElementById('search-results-dropdown');
+
+        // Toggle search box
+        searchIconBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            searchBox.classList.toggle('show');
+            if (searchBox.classList.contains('show')) {
+                searchInput.focus();
+            }
+        });
+
+        // Close search box when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!searchBox.contains(e.target) && !searchIconBtn.contains(e.target)) {
+                searchBox.classList.remove('show');
+            }
+        });
+
+        // Live search functionality
+        searchInput.addEventListener('input', debounce(function(e) {
+            const query = e.target.value.trim().toLowerCase();
+            if (query === '') {
+                searchDropdown.innerHTML = '';
+                return;
+            }
+
+            const results = allItems.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                (item.genre && item.genre.toLowerCase().includes(query)) ||
+                (item.country && item.country.toLowerCase().includes(query))
+            ).slice(0, 8); // Show max 8 results
+
+            if (results.length === 0) {
+                searchDropdown.innerHTML = '<div class="search-result-item">هیچ ئەنجامێک نەدۆزرایەوە</div>';
+            } else {
+                searchDropdown.innerHTML = results.map(item => `
+                    <div class="search-result-item" data-id="${item.id}" data-category="${item.category}">
+                        <img src="${item.poster_url || item.img}" alt="${item.title}" loading="lazy">
+                        <div class="search-result-info">
+                            <h4>${item.title}</h4>
+                            <p>${item.year || ''} • ${item.genre || ''}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }, 300));
+
+        searchDropdown.addEventListener('click', (e) => {
+            const resultItem = e.target.closest('.search-result-item');
+            if (!resultItem) return;
+            
+            const id = resultItem.dataset.id;
+            const category = resultItem.dataset.category;
+            const item = allItems.find(i => i.id == id);
+            
+            if (category === 'series') showSeriesDetail(id);
+            else showMovieDetail(id);
+            
+            searchBox.classList.remove('show');
+            searchInput.value = '';
+        });
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // ==================== 12. Recommendation Page ====================
+        async function showRecommendationPage() {
+            const html = `
+                <div class="detail-page">
+                    <h2 class="text-3xl font-bold mb-8 text-center">پێشنیاری ئێمە</h2>
+                    
+                    <div class="recommendation-filters">
+                        <div class="filter-group">
+                            <label>ژانەر</label>
+                            <select id="rec-genre">
+                                <option value="">هەر ژانەرێک</option>
+                                <option value="action">ئەکشن</option>
+                                <option value="drama">دراما</option>
+                                <option value="comedy">کۆمیدی</option>
+                                <option value="mystery">نهێنی</option>
+                                <option value="adventure">سەرکێشی</option>
+                                <option value="romance">ڕۆمانسی</option>
+                                <option value="thriller">هەستبزوێن</option>
+                                <option value="historical">مێژوویی</option>
+                                <option value="horror">ترسناک</option>
+                                <option value="crime">تاوانکاری</option>
+                                <option value="fantasy">خەیاڵی</option>
+                                <option value="documentary">بەڵگەنامەیی</option>
+                                <option value="family">خێزانی</option>
+                                <option value="war">جەنگ</option>
+                                <option value="sports">وەرزشی</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label>وڵات</label>
+                            <select id="rec-country">
+                                <option value="">هەر وڵاتێک</option>
+                                <option value="farsi">فارسی</option>
+                                <option value="chinese">چینی</option>
+                                <option value="korean">کۆری</option>
+                                <option value="european">ئەوروپی</option>
+                                <option value="hollywood">هۆڵیود</option>
+                                <option value="bollywood">بۆڵیود</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label>ماوەی فیلم (خولەک)</label>
+                            <select id="rec-runtime">
+                                <option value="">هەر ماوەیەک</option>
+                                <option value="short">کەمتر لە ٩٠ خولەک</option>
+                                <option value="medium">٩٠ - ١٢٠ خولەک</option>
+                                <option value="long">زیاتر لە ١٢٠ خولەک</option>
+                            </select>
+                        </div>
+
+                        <button id="get-recommendation-btn"><i class="fa-solid fa-magic ml-2"></i> پێشنیار بکە</button>
+                    </div>
+
+                    <div id="recommendation-result" class="recommendation-result"></div>
+                </div>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            document.getElementById('get-recommendation-btn').addEventListener('click', getRecommendation);
+        }
+
+        function getRecommendation() {
+            const genre = document.getElementById('rec-genre').value;
+            const country = document.getElementById('rec-country').value;
+            const runtime = document.getElementById('rec-runtime').value;
+
+            let filtered = [...moviesData, ...animationData]; // Only movies and animations
+
+            if (genre) {
+                filtered = filtered.filter(item => item.genre === genre);
+            }
+
+            if (country) {
+                filtered = filtered.filter(item => item.country === country);
+            }
+
+            if (runtime) {
+                filtered = filtered.filter(item => {
+                    const rt = parseInt(item.runtime) || 0;
+                    if (runtime === 'short') return rt < 90;
+                    if (runtime === 'medium') return rt >= 90 && rt <= 120;
+                    if (runtime === 'long') return rt > 120;
+                    return true;
+                });
+            }
+
+            const resultDiv = document.getElementById('recommendation-result');
+            
+            if (filtered.length === 0) {
+                resultDiv.innerHTML = '<p class="text-center text-gray-400 py-8">هیچ فیلمێک نەدۆزرایەوە بەم تایبەتمەندییانە</p>';
+            } else {
+                // Pick random 3 movies
+                const randomItems = filtered.sort(() => 0.5 - Math.random()).slice(0, 3);
+                resultDiv.innerHTML = `
+                    <h3 class="text-2xl font-bold mb-6 text-center">پێشنیارەکان بۆ تۆ</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${randomItems.map(item => renderCard(item)).join('')}
+                    </div>
+                `;
+
+                // Add click handlers
+                document.querySelectorAll('.movie-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const id = card.dataset.id;
+                        const item = allItems.find(i => i.id == id);
+                        if (item.category === 'series') showSeriesDetail(id);
+                        else showMovieDetail(id);
+                    });
+                });
+            }
+
+            resultDiv.classList.add('show');
+        }
+
+        // ==================== 13. Auth Modal & Profile ====================
+        const authModal = document.getElementById('auth-modal');
+        const loginTab = document.getElementById('login-tab');
+        const registerTab = document.getElementById('register-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+
+        window.openAuthModal = function() {
+            authModal.classList.add('open');
+        };
+
+        document.getElementById('auth-avatar').addEventListener('click', () => {
+            if (currentUser) {
+                showProfile();
+            } else {
+                openAuthModal();
+            }
+        });
+
+        loginTab.addEventListener('click', () => {
+            loginTab.classList.add('active');
+            registerTab.classList.remove('active');
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+        });
+
+        registerTab.addEventListener('click', () => {
+            registerTab.classList.add('active');
+            loginTab.classList.remove('active');
+            registerForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        });
+
+        document.getElementById('login-btn').addEventListener('click', async () => {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const user = await loginUser(email, password);
+            if (user) {
+                currentUser = user;
+                document.getElementById('avatar-img').src = user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${email}`;
+                // Show name and role badge
+                const nameBadge = document.getElementById('user-name-badge');
+                nameBadge.innerHTML = `${user.name} <span class="role-badge">${user.role === 'admin' ? 'بەڕێوبەری جێبەجێکار' : user.role === 'editor' ? 'بەڕێوبەری ناوەڕۆک' : user.role === 'designer' ? 'دیزاینەر' : user.role === 'translator' ? 'وەرگێر' : ''}</span>`;
+                nameBadge.classList.remove('hidden');
+                authModal.classList.remove('open');
+                showHome();
+            } else {
+                alert('ئیمەیڵ یان پاسۆرد هەڵەیە.');
+            }
+        });
+
+        document.getElementById('register-btn').addEventListener('click', async () => {
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            if (!name || !email || !password) {
+                alert('تکایە هەموو خانەکان پڕ بکەرەوە.');
+                return;
+            }
+            const existing = await getDoc(doc(dbFirebase, 'users', email));
+            if (existing.exists()) {
+                alert('ئەم ئیمەیڵە پێشتر تۆمارکراوە.');
+                return;
+            }
+            const newUser = await registerUser(name, email, password);
+            currentUser = newUser;
+            document.getElementById('avatar-img').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${email}`;
+            document.getElementById('user-name-badge').innerHTML = `${name} <span class="role-badge">user</span>`;
+            document.getElementById('user-name-badge').classList.remove('hidden');
+            authModal.classList.remove('open');
+            showHome();
+        });
+
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) authModal.classList.remove('open');
+        });
+
+        async function getUserList(email) {
+            const userRef = doc(dbFirebase, 'users', email);
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists()) {
+                return userSnap.data().lists || [];
+            }
+            return [];
+        }
+
+        async function addToUserList(email, item) {
+            const userRef = doc(dbFirebase, 'users', email);
+            await updateDoc(userRef, {
+                lists: arrayUnion(item)
+            });
+        }
+
+        async function removeFromUserList(email, itemId) {
+            const userRef = doc(dbFirebase, 'users', email);
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists()) {
+                const currentList = userSnap.data().lists || [];
+                const newList = currentList.filter(i => i.id !== itemId);
+                await updateDoc(userRef, { lists: newList });
+            }
+        }
+
+        async function showProfile() {
+            if (!currentUser) {
+                alert('تکایە سەرەتا بچۆرە ژوورەوە.');
+                openAuthModal();
+                return;
+            }
+
+            const userList = await getUserList(currentUser.email);
+            const listCount = userList.length;
+
+            let html = `
+                <div class="detail-page">
+                    <h2 class="text-2xl font-bold mb-6">پڕۆفایلی ${currentUser.name}</h2>
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="avatar-upload">
+                            <img src="${currentUser.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${currentUser.email}`}" alt="avatar" loading="lazy">
+                            <div class="edit-overlay"><i class="fa-solid fa-camera"></i></div>
+                            <input type="file" id="avatar-file" accept="image/*,video/*" style="display:none;">
+                        </div>
+                        <div class="profile-info">
+                            <h3 class="text-3xl font-bold" id="display-name">${currentUser.name}</h3>
+                            <p class="text-gray-400">${currentUser.email}</p>
+                            <p class="mt-2"><span class="role-badge text-base">${currentUser.role === 'admin' ? 'بەڕێوبەری جێبەجێکار' : currentUser.role === 'editor' ? 'بەڕێوبەری ناوەڕۆک' : currentUser.role === 'designer' ? 'دیزاینەر' : currentUser.role === 'translator' ? 'وەرگێر' : 'ئەندام'}</span></p>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats">
+                        <div class="profile-stat"><span class="value">${listCount}</span><span> فیلم لە لیست</span></div>
+                        <div class="profile-stat"><span class="value">${currentUser.watchedCount || 0}</span><span> فیلمی بینیوە</span></div>
+                    </div>
+
+                    <div class="profile-bio">
+                        <label class="block mb-2 font-bold text-primary">بایۆ</label>
+                        <textarea id="bio-text" rows="3" placeholder="بایۆی خۆت بنووسە...">${currentUser.bio || ''}</textarea>
+                        <button id="save-bio" class="mt-2 bg-primary text-black px-4 py-2 rounded-full">پاشەکەوتکردن</button>
+                    </div>
+
+                    <div class="mt-6">
+                        <button id="edit-name-btn" class="detail-btn"><i class="fa-regular fa-pen-to-square"></i> گۆڕینی ناو</button>
+                        <button id="logout-btn" class="detail-btn"><i class="fa-solid fa-sign-out-alt"></i> دەرچوون</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            // Avatar upload
+            document.getElementById('avatar-upload').addEventListener('click', () => {
+                document.getElementById('avatar-file').click();
+            });
+            document.getElementById('avatar-file').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        updateUserProfile(currentUser.email, { avatar: event.target.result });
+                        currentUser.avatar = event.target.result;
+                        document.querySelector('#avatar-upload img').src = event.target.result;
+                        document.getElementById('avatar-img').src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Save bio
+            document.getElementById('save-bio').addEventListener('click', async () => {
+                const bio = document.getElementById('bio-text').value;
+                await updateUserProfile(currentUser.email, { bio });
+                currentUser.bio = bio;
+                alert('بایۆ پاشەکەوت کرا');
+            });
+
+            // Edit name
+            document.getElementById('edit-name-btn').addEventListener('click', async () => {
+                const newName = prompt('ناوی نوێ بنووسە:', currentUser.name);
+                if (newName && newName.trim()) {
+                    await updateUserProfile(currentUser.email, { name: newName.trim() });
+                    currentUser.name = newName.trim();
+                    showProfile();
+                }
+            });
+
+            // Logout
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                currentUser = null;
+                document.getElementById('avatar-img').src = 'https://api.dicebear.com/7.x/avataaars/svg?seed=default';
+                document.getElementById('user-name-badge').classList.add('hidden');
+                showHome();
+            });
+        }
+
+        // ==================== 14. Navigation ====================
+        document.getElementById('home-btn').addEventListener('click', showHome);
+        document.getElementById('movies-btn').addEventListener('click', () => {
+            currentCategory = 'movies';
+            currentPage = 1;
+            currentFilters = { country: 'all', year: 'all', genre: ['all'] };
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('[data-value="all"]').forEach(c => c.classList.add('active'));
+            document.getElementById('filter-bar').classList.remove('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+            renderCategoryPage('movies', 1);
+        });
+        document.getElementById('series-btn').addEventListener('click', () => {
+            currentCategory = 'series';
+            currentPage = 1;
+            currentFilters = { country: 'all', year: 'all', genre: ['all'] };
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('[data-value="all"]').forEach(c => c.classList.add('active'));
+            document.getElementById('filter-bar').classList.remove('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+            renderCategoryPage('series', 1);
+        });
+        document.getElementById('series-movies-btn').addEventListener('click', () => {
+            currentCategory = 'series-movies';
+            currentPage = 1;
+            currentFilters = { country: 'all', year: 'all', genre: ['all'] };
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('[data-value="all"]').forEach(c => c.classList.add('active'));
+            document.getElementById('filter-bar').classList.remove('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+            renderCategoryPage('series-movies', 1);
+        });
+        document.getElementById('animation-btn').addEventListener('click', () => {
+            currentCategory = 'animation';
+            currentPage = 1;
+            currentFilters = { country: 'all', year: 'all', genre: ['all'] };
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('[data-value="all"]').forEach(c => c.classList.add('active'));
+            document.getElementById('filter-bar').classList.remove('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+            renderCategoryPage('animation', 1);
+        });
+        document.getElementById('ranking-btn').addEventListener('click', showRankingPage);
+        document.getElementById('staff-btn').addEventListener('click', showStaffPage);
+        document.getElementById('recommendation-btn').addEventListener('click', showRecommendationPage);
+        
+        document.getElementById('mylist-btn').addEventListener('click', async () => {
+            if (!currentUser) {
+                alert('تکایە سەرەتا بچۆرە ژوورەوە.');
+                openAuthModal();
+                return;
+            }
+            const userList = await getUserList(currentUser.email);
+            let html = '<h2 class="text-2xl font-bold mb-6">لیستەکەم</h2>';
+            if (userList.length === 0) html += '<p class="text-center text-gray-500 py-12">لیستەکەت بەتاڵە</p>';
+            else {
+                html += `<div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">`;
+                userList.forEach(item => html += renderCard(item));
+                html += `</div>`;
+            }
+            document.getElementById('content-area').innerHTML = html;
+            document.getElementById('pagination-controls').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('home-ad').style.display = 'none';
+
+            document.querySelectorAll('.movie-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    const item = allItems.find(i => i.id == id);
+                    if (item.category === 'series') showSeriesDetail(id);
+                    else showMovieDetail(id);
+                });
+            });
+        });
+
+        document.getElementById('profile-btn').addEventListener('click', showProfile);
+
+        // ==================== 15. Filters Setup (گۆڕانکاری بۆ فرە هەڵبژاردنی ژانەر) ====================
+        function setupAccordion() {
+            document.querySelectorAll('.filter-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const filterType = header.dataset.filter;
+                    const content = document.getElementById(`filter-${filterType}`);
+                    header.classList.toggle('open');
+                    content.classList.toggle('open');
+                });
+            });
+        }
+
+        function setupFilterChips() {
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const filterType = chip.dataset.filter;
+                    const value = chip.dataset.value;
+                    
+                    if (filterType === 'genre') {
+                        // ** فرە هەڵبژاردن بۆ ژانەر **
+                        if (value === 'all') {
+                            // ئەگەر "هەموو" هەڵبژێردرا، هەموو چێپەکانی تر لاببرێت و تەنها "هەموو" بچالو بێت
+                            document.querySelectorAll(`.filter-chip[data-filter="genre"]`).forEach(c => c.classList.remove('active'));
+                            chip.classList.add('active');
+                            currentFilters.genre = ['all'];
+                        } else {
+                            // ئەگەر "هەموو" چالاک بوو، بیلابە
+                            const allChip = document.querySelector(`.filter-chip[data-filter="genre"][data-value="all"]`);
+                            allChip.classList.remove('active');
+                            
+                            // گۆڕینی دۆخی چالاکی
+                            chip.classList.toggle('active');
+                            
+                            // کۆکردنەوەی هەموو ژانەرە چالاکەکان
+                            const activeGenres = [];
+                            document.querySelectorAll(`.filter-chip[data-filter="genre"].active`).forEach(c => {
+                                activeGenres.push(c.dataset.value);
+                            });
+                            
+                            if (activeGenres.length === 0) {
+                                // ئەگەر هیچ ژانەرێک چالاک نەبوو، "هەموو" بچالو بکە
+                                allChip.classList.add('active');
+                                currentFilters.genre = ['all'];
+                            } else {
+                                currentFilters.genre = activeGenres;
+                            }
+                        }
+                    } else {
+                        // وڵات و ساڵ بە شێوەی تاک هەڵبژاردن
+                        document.querySelectorAll(`.filter-chip[data-filter="${filterType}"]`).forEach(c => c.classList.remove('active'));
+                        chip.classList.add('active');
+                        currentFilters[filterType] = value;
+                    }
+                    
+                    if (currentCategory) {
+                        currentPage = 1;
+                        renderCategoryPage(currentCategory, currentPage);
+                    }
+                });
+            });
+        }
+
+        setTimeout(() => {
+            setupAccordion();
+            setupFilterChips();
+        }, 100);
+
+        // ==================== 16. Theme Picker with Kurd text color ====================
+        const picker = document.getElementById('theme-picker');
+        const themeOptions = document.querySelectorAll('.theme-option');
+        let animationsStarted = false;
+
+        function setTheme(theme) {
+            document.body.classList.remove('theme-purple', 'theme-yellow', 'theme-blue', 'theme-red', 'theme-green');
+            if (theme !== 'cyan') document.body.classList.add(`theme-${theme}`);
+            
+            // Update Kurd text color (both desktop and mobile)
+            const kurdTextElements = document.querySelectorAll('#kurd-text, #kurd-text-mobile');
+            kurdTextElements.forEach(el => {
+                // The color will automatically change via CSS variable
+            });
+        }
+
+        themeOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                const theme = opt.dataset.theme;
+                setTheme(theme);
+                picker.style.opacity = '0';
+                setTimeout(() => { picker.style.pointerEvents = 'none'; }, 400);
+                document.body.classList.remove('overflow-hidden');
+
+                if (!animationsStarted) {
+                    animationsStarted = true;
+                    setTimeout(() => {
+                        gsap.from("#hero-slider", {scale:0.9, opacity:0, duration:1.2, ease:"power4.out"});
+                        gsap.from(".movie-card", {opacity:0, y:20, stagger:0.1, duration:0.8, ease:"back.out(1.7)", delay:0.4});
+                    }, 100);
+                }
+                themeOptions.forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+            });
+        });
+
+        // ==================== 17. Menu Button ====================
+        const menuBtn = document.getElementById('menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.remove('open');
+
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle('open');
+            const icon = menuBtn.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+                sidebar.classList.remove('open');
+                const icon = menuBtn.querySelector('i');
+                if (icon) { icon.classList.remove('fa-xmark'); icon.classList.add('fa-bars'); }
+            }
+        });
+
+        sidebar.addEventListener('click', (e) => e.stopPropagation());
+    </script>
+</body>
+</html>
